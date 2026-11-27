@@ -46,6 +46,164 @@ Required env vars (see `.env.local.example`): `NEXT_PUBLIC_SANITY_PROJECT_ID`, `
 - Colors are inline hex values (brand reds like `#81191A` / `#7C1819`, cream `#F8EFDE`) rather than theme tokens.
 - `components/` and `sections/` each have a barrel `index.ts`; import via `@/components` / `@/sections` (the `@/*` alias maps to the repo root). Every page wraps content in `<Layout title="... | Benúla">`.
 
+## Code Style
+
+**These conventions are mandatory.** Follow them exactly when writing or editing code in this repo. Treat any deviation as a defect.
+
+Existing code predates these rules. Every file you **create or rewrite** must conform fully. In files you only touch, make the code you write conform. Don't restyle unrelated files just for style; it bloats diffs and reviews.
+
+### Components: function declarations + named exports
+
+Use a `function` declaration (not an arrow function assigned to `const`) and export it by **name**.
+
+```tsx
+// Good
+export function Highlight({ children }: HighlightProps) {
+  return <span>{children}</span>;
+}
+
+// Bad: arrow function expression
+export const Highlight = ({ children }: HighlightProps) => <span>{children}</span>;
+
+// Bad: default export
+export default function Highlight(...) { ... }
+```
+
+Default exports are allowed only where the framework requires them:
+- `pages/**` page components, `pages/_app.tsx`, `pages/_document.tsx`, and `pages/api/**` handlers. There is no `screens/` layer: page components live in their page file, next to `getStaticProps`/`getStaticPaths`, which must be exported from that file.
+- Config files such as `sanity.config.ts` and `next.config.js`.
+
+Other exceptions:
+- `components/ui/` (once shadcn is added) holds shadcn-generated code. Keep shadcn's structure; don't restyle it.
+- While on React 18, a component that needs a ref must use `forwardRef`, so it is a `const`. On React 19+, use a function declaration that takes `ref` as a regular prop.
+
+Components are re-exported through the barrels `components/index.ts` and `sections/index.ts`; import from `@/components` / `@/sections`.
+
+### Co-locate single-use SubComponents and utilities
+
+If a SubComponent or helper is used by exactly one main Component (or page), **keep it in the same file**. Split it out only when its size or complexity genuinely warrants it. Example: `AccordionTrigger` in `pages/menu/index.tsx`.
+
+### File ordering: main → SubComponents → Utils
+
+Within a file:
+
+1. The **main exported Component** comes first. In `pages/`, `getStaticPaths`/`getStaticProps` and the page props type (`InferGetStaticPropsType<typeof getStaticProps>`) go above the page component, followed by the page component itself.
+2. **Local SubComponents** follow, in **order of usage** inside the main Component.
+3. **Local utility functions** come last.
+4. The SubComponents and Utils blocks each start with a banner comment of the exact form `// ======== <SectionName> ========`.
+
+```tsx
+export function DessertCard({ dessert }: DessertCardProps) {
+  return (
+    <article>
+      <DessertHeader dessert={dessert} />
+      <DessertBody dessert={dessert} />
+      <span>{formatPrice(dessert.price)}</span>
+    </article>
+  );
+}
+
+// ======== SubComponents ========
+
+function DessertHeader({ dessert }: DessertHeaderProps) { ... }
+
+function DessertBody({ dessert }: DessertBodyProps) { ... }
+
+// ======== Utils ========
+
+function formatPrice(price: number) { ... }
+```
+
+### JSX prop conventions
+
+**String props:** use plain `"…"` quotes. Use `{…}` only for actual JS expressions, such as arrays, numbers and conditionals.
+
+```tsx
+// Good
+<Layout title="Menú | Benúla" />
+<Button variant={isPrimary ? "primary" : "secondary"} />
+
+// Bad: unnecessary expression container
+<Layout title={"Menú | Benúla"} />
+```
+
+**Boolean props:** use JSX shorthand for true values.
+
+```tsx
+// Good
+<Image priority />
+
+// Bad
+<Image priority={true} />
+```
+
+### Conditional rendering: `&&` instead of a ternary that returns `null`
+
+Prefer `value && <Component />` over `value ? <Component /> : null`.
+
+Exception: if the left side can be a falsy value that React still renders (notably `0` from `.length` or a number), use an explicit comparison. Never use `&&` with a raw number or a value whose type you're unsure of.
+
+```tsx
+// Good
+{dessert.blogPost && <PortableText value={dessert.blogPost} />}
+{items.length > 0 && <List items={items} />}
+
+// Bad: renders "0" when empty
+{items.length && <List items={items} />}
+
+// Bad: ternary that returns null
+{dessert.blogPost ? <PortableText value={dessert.blogPost} /> : null}
+```
+
+### Types: named type aliases, never inline
+
+Define a named `type` alias for component props and any reused shape. Don't inline the type in the parameter list.
+
+```tsx
+// Good
+type SectionProps = {
+  children: React.ReactNode;
+  className?: string;
+};
+
+export function Section({ children, className }: SectionProps) { ... }
+
+// Bad
+export function Section({ children, className }: { children: React.ReactNode; className?: string }) { ... }
+```
+
+### Tailwind: inline classNames; abstract only on real reuse
+
+Applies once Chakra is replaced by Tailwind (upgrade step 3). Until then, the same idea applies to Chakra style props: keep them inline on the element.
+
+Keep Tailwind class strings inline on the element, even when they get long. Do **not** extract them to a variable, constant or `cva` recipe unless the exact same string is genuinely repeated in several places. **Prefer repetition over premature abstraction**: duplication is cheap, the wrong abstraction is expensive. Exception: shadcn components in `components/ui/` use `cva` by design.
+
+```tsx
+// Good: long but inline
+<div className="flex flex-col items-center justify-center gap-4 rounded-2xl bg-cream p-6 sm:flex-row" />;
+
+// Bad: extracted with no reuse to justify it
+const cardClasses = "flex flex-col items-center justify-center gap-4 rounded-2xl bg-cream p-6 sm:flex-row";
+<div className={cardClasses} />;
+```
+
+To **conditionally toggle, merge or extend** classes, including merging a `className` prop from a parent, always use `cn()` from `@/lib/utils`. Never concatenate Tailwind strings with `+` or template literals. That bypasses `tailwind-merge`'s conflict handling and lets duplicate or conflicting utilities through.
+
+```tsx
+// Good
+<div className={cn("rounded-2xl p-6", isActive && "bg-brand-red", className)} />
+
+// Bad: string concatenation
+<div className={"rounded-2xl p-6 " + (isActive ? "bg-brand-red" : "")} />
+
+// Bad: template literal
+<div className={`rounded-2xl p-6 ${isActive ? "bg-brand-red" : ""}`} />
+```
+
+### Comments
+
+Comment only what is hard to understand or impossible to infer from the code: why a magic pixel value exists, a workaround for a library bug, a timing constraint. Never restate what the code obviously does.
+
 ## Repo hygiene
 
 `dev-backup.tar.gz`, `production.tar.gz` (~250MB), and `development-backup.ndjson` in the root are untracked Sanity dataset exports — never commit them.
