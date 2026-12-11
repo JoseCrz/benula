@@ -10,6 +10,9 @@ const VISUAL_TESTS = /visual\/.*\.spec\.ts/;
 
 export default defineConfig({
   testDir: "e2e",
+  // Baselines are deliberately untracked (/temp is git-ignored).
+  snapshotPathTemplate:
+    "temp/visual-baselines/{testFileDir}/{testFileName}-snapshots/{arg}{-projectName}{-snapshotSuffix}{ext}",
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: 0,
