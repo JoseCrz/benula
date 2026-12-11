@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test:e2e": "playwright test",
+    "test:e2e:update": "playwright test --update-snapshots",
+    "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
     "@chakra-ui/react": "^2.5.1",
@@ -37,6 +40,7 @@
     "typescript": "4.9.5"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@types/lodash.chunk": "^4.2.7",
     "@types/lodash.times": "^4.3.7",
     "@types/react-slick": "^0.23.10"
