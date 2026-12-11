@@ -12,9 +12,10 @@ Marketing/menu website for Benúla (a café), built with Next.js 13 (Pages Route
 npm run dev     # dev server on http://localhost:3000 (Studio at /studio)
 npm run build   # production build — also the de facto type check
 npm run lint    # next lint (eslint-config-next)
+npm run test:e2e        # Playwright: visual regression + smoke tests (see Testing)
 ```
 
-There is no test suite. Deployment is on Vercel.
+Deployment is on Vercel.
 
 Required env vars (see `.env.local.example`): `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `NEXT_PUBLIC_SANITY_API_VERSION`, `SANITY_REVALIDATE_SECRET`. If the project ID is missing, `sanityClient` is `null` and every query helper returns an empty result instead of throwing — so a blank page locally usually means missing env vars.
 
@@ -45,6 +46,26 @@ Required env vars (see `.env.local.example`): `NEXT_PUBLIC_SANITY_PROJECT_ID`, `
 - Chakra UI is the primary styling system (theme with custom breakpoints in `pages/_app.tsx`; responsive props use array syntax like `fontSize={["16px", "20px"]}`). Radix primitives (Tabs, Accordion, Collapsible) are used for behavior, wrapped with Chakra components via `asChild`. Embla powers carousels.
 - Colors are inline hex values (brand reds like `#81191A` / `#7C1819`, cream `#F8EFDE`) rather than theme tokens.
 - `components/` and `sections/` each have a barrel `index.ts`; import via `@/components` / `@/sections` (the `@/*` alias maps to the repo root). Every page wraps content in `<Layout title="... | Benúla">`.
+
+## Testing
+
+Playwright (Chromium only) lives in `e2e/`, configured in `playwright.config.ts`.
+
+```bash
+npm run test:e2e                                # everything
+npx playwright test e2e/visual/menu.spec.ts     # one file
+npx playwright test --project=mobile            # one viewport
+npm run test:e2e:ui                             # UI mode
+```
+
+- The tests run against a **production build**, never `next dev`. The `webServer` runs `npm run build && npm run start -- -p 3100` with `NEXT_PUBLIC_SANITY_DATASET=development` (the frozen dataset; other vars come from `.env.local`). Each run therefore rebuilds the site, which takes about a minute.
+- Locally, a server that is already running on port 3100 is **reused without rebuilding**. Stop it before trusting a run after code changes.
+- Projects are viewports: `mobile` 390×844, `small` 600×900, `tablet` 1024×768, `desktop` 1440×900. `e2e/visual/**` runs on all four. `e2e/smoke.spec.ts` (status codes, titles, nav links, Studio boot, `/api/revalidate` 401) runs on `desktop` only.
+- Determinism helpers are in `e2e/helpers.ts`. `openPage` freezes the clock (America/Mexico_City), forces lazy images to load, waits for fonts, images and blur placeholders, then scrolls back to the top. The footer year is masked. `/menu` is captured at 10h, 16h and 23h because category availability is time-dependent.
+- Baselines are **not git-tracked**. They live in `temp/visual-baselines/` (git-ignored; set by `snapshotPathTemplate`), so they don't change with branch checkouts. `git clean -x` would delete them. Never commit them.
+- **The baselines (`temp/visual-baselines/**/*.png`) are the source of truth for "the site looks the same". Never run `test:e2e:update` (or `--update-snapshots`) to make a failing test pass unless the user has approved that specific visual change.**
+- The baselines were generated on macOS (`-darwin` suffix). Don't compare or regenerate them on another OS.
+- **Nobody may edit the `development` Sanity dataset** while these baselines are in use: any content change breaks them.
 
 ## Code Style
 

@@ -40,3 +40,9 @@ next-env.d.ts
 
 # local planning notes (not tracked)
 /temp
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
