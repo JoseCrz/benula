@@ -25,7 +25,7 @@ export default async function revalidate(
       return response.status(401).send("Invalid signature");
     }
 
-    if (typeof body._id !== "string" || !body._id) {
+    if (typeof body?._id !== "string" || !body._id) {
       const invalidId = "Invalid _id";
       console.error(invalidId, { body });
       return response.status(400).send(invalidId);
