@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Marketing/menu website for Benúla (a café), built with Next.js 13 (Pages Router) + Chakra UI, with content managed in Sanity v3. The Sanity Studio is embedded in the app at `/studio`. All user-facing copy, route names, and Studio field titles are in Spanish (mostly lowercase by design).
+Marketing/menu website for Benúla (a café), built with Next.js 14 (Pages Router, React 18) + Chakra UI, with content managed in Sanity v3. The Sanity Studio is embedded in the app at `/studio`. All user-facing copy, route names, and Studio field titles are in Spanish (mostly lowercase by design).
+
+TypeScript is pinned to 5.3.x on purpose: from TS 5.4 on, Sanity 3.7's types can't infer `defineField(...)` written inline inside `defineType({ fields: [...] })`, and the build fails.
 
 ## Commands
 

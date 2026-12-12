@@ -1,5 +1,5 @@
 import type { AppProps } from "next/app";
-import { Roboto } from "@next/font/google";
+import { Roboto } from "next/font/google";
 import { ChakraProvider, extendTheme } from "@chakra-ui/react";
 
 import "@/styles/globals.css";
