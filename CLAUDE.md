@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Marketing/menu website for Benúla (a café), built with Next.js 14 (Pages Router, React 18) + Chakra UI, with content managed in Sanity v3. The Sanity Studio is embedded in the app at `/studio`. All user-facing copy, route names, and Studio field titles are in Spanish (mostly lowercase by design).
+Marketing/menu website for Benúla (a café), built with Next.js 14 (Pages Router, React 18) + Tailwind CSS v4, with content managed in Sanity v3. The Sanity Studio is embedded in the app at `/studio`. All user-facing copy, route names, and Studio field titles are in Spanish (mostly lowercase by design).
 
 TypeScript is pinned to 5.3.x on purpose: from TS 5.4 on, Sanity 3.7's types can't infer `defineField(...)` written inline inside `defineType({ fields: [...] })`, and the build fails.
 
@@ -45,8 +45,15 @@ Required env vars (see `.env.local.example`): `NEXT_PUBLIC_SANITY_PROJECT_ID`, `
 
 ### UI
 
-- Chakra UI is the primary styling system (theme with custom breakpoints in `pages/_app.tsx`; responsive props use array syntax like `fontSize={["16px", "20px"]}`). Radix primitives (Tabs, Accordion, Collapsible) are used for behavior, wrapped with Chakra components via `asChild`. Embla powers carousels.
-- Colors are inline hex values (brand reds like `#81191A` / `#7C1819`, cream `#F8EFDE`) rather than theme tokens.
+- Styling is **Tailwind CSS v4**, configured CSS-first in `styles/globals.css` (no `tailwind.config.*`; PostCSS via `postcss.config.mjs`). `@theme` there holds:
+  - **Breakpoints** (defaults replaced): `sm` 576px, `md` 768px, `lg` 992px, `xl` 1200px, `2xl` 1400px.
+  - **Color tokens** for every color the site uses (`brand` `#81191A`, `brand-bright`, `brand-dark`, `brand-deep`, `cream`, `snow`, …). Near-identical colors are separate tokens on purpose (e.g. three different brand reds); don't merge them without approving the visual change. Use a token, not a new hex literal; one-off translucent overlays/dividers use arbitrary `rgba(...)` values.
+  - `font-system` (the system font stack that headings use; body text is Roboto from `next/font`, applied on `<main>` in `_app.tsx`), `shadow-header`, `shadow-focus`.
+- The `@layer base` block in `globals.css` recreates the global styles Chakra UI used to inject (font smoothing, `kern`, body color `charcoal`, list bullets, `strong` = bold, buttons not lowercased, etc.) and `hover:` is redefined without Tailwind's `(hover: hover)` media query. The site was migrated from Chakra with pixel parity; keep these unless a visual change is approved.
+- Headings use `font-system font-bold leading-[1.33] md:leading-[1.2]` plus an explicit `text-[…]` size. Raw `<button>`s that replaced Chakra's `Button` carry its default classes (gray `bg-button` / `hover:bg-button-hover` / `active:bg-button-active`, transparent 2px outline + `focus-visible:shadow-focus`).
+- Sizes that were written in px stay as arbitrary px values (`text-[42px]`, `mt-[60px]`): spacing-scale classes are rem-based and would scale with the user's browser font size.
+- Radix primitives (Tabs, Accordion, Collapsible) are used for behavior, with plain elements as children via `asChild`. Embla powers carousels.
+- `cn()` (clsx + tailwind-merge) lives in `lib/utils.ts`.
 - `components/` and `sections/` each have a barrel `index.ts`; import via `@/components` / `@/sections` (the `@/*` alias maps to the repo root). Every page wraps content in `<Layout title="... | Benúla">`.
 
 ## Testing
@@ -196,8 +203,6 @@ export function Section({ children, className }: { children: React.ReactNode; cl
 ```
 
 ### Tailwind: inline classNames; abstract only on real reuse
-
-Applies once Chakra is replaced by Tailwind (upgrade step 3). Until then, the same idea applies to Chakra style props: keep them inline on the element.
 
 Keep Tailwind class strings inline on the element, even when they get long. Do **not** extract them to a variable, constant or `cva` recipe unless the exact same string is genuinely repeated in several places. **Prefer repetition over premature abstraction**: duplication is cheap, the wrong abstraction is expensive. Exception: shadcn components in `components/ui/` use `cva` by design.
 
