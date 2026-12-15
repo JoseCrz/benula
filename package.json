@@ -12,22 +12,20 @@
     "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
-    "@chakra-ui/react": "^2.5.1",
-    "@emotion/react": "^11.10.6",
-    "@emotion/styled": "^11.10.6",
     "@portabletext/react": "^2.0.2",
     "@radix-ui/react-accordion": "^1.1.0",
     "@radix-ui/react-collapsible": "^1.0.1",
     "@radix-ui/react-tabs": "^1.0.2",
     "@sanity/image-url": "^1.0.2",
+    "@tailwindcss/postcss": "4.3.5",
     "@types/node": "24.19.4",
     "@types/react": "18.0.28",
     "@types/react-dom": "18.0.11",
+    "clsx": "2.1.1",
     "embla-carousel-autoplay": "^7.0.9",
     "embla-carousel-react": "^7.0.9",
     "eslint": "8.57.1",
     "eslint-config-next": "14.2.35",
-    "framer-motion": "^9.0.4",
     "lodash.chunk": "^4.2.0",
     "lodash.times": "^4.3.2",
     "next": "14.2.35",
@@ -36,6 +34,8 @@
     "react-dom": "18.2.0",
     "react-icons": "^4.7.1",
     "sanity": "^3.7.0",
+    "tailwind-merge": "3.7.3",
+    "tailwindcss": "4.3.5",
     "typescript": "5.3.3"
   },
   "devDependencies": {

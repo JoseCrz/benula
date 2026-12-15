@@ -1,6 +1,5 @@
 import type { GetStaticPropsContext, InferGetStaticPropsType } from "next";
 import Image from "next/image";
-import { Box, Heading, Link as ChakraLink, Text } from "@chakra-ui/react";
 import { getImageDimensions } from "@sanity/asset-utils";
 import {
   PortableText,
@@ -15,6 +14,7 @@ import {
   Container,
   type ContainerProps,
 } from "@/components";
+import { cn } from "@/lib/utils";
 
 import { DessertBlogImage } from "@/sanity/schemas";
 import { urlForImage } from "@/sanity/utils";
@@ -50,12 +50,12 @@ export default function DessertDetail({ dessert }: DessertDetailPageProps) {
     <Layout title={`${dessert.name} | Benúla`}>
       <Section>
         <BlogContainer>
-          <Heading as="h1" fontSize="42px">
+          <h1 className="font-system text-[42px] leading-[1.33] font-bold md:leading-[1.2]">
             {dessert.name}
-          </Heading>
+          </h1>
         </BlogContainer>
-        <Container mt={["60px"]}>
-          <Box position="relative" width="100%" height="600px">
+        <Container className="mt-[60px]">
+          <div className="relative h-[600px] w-full">
             <Image
               src={urlForImage(dessert.coverImage.asset).height(600).url()}
               alt={dessert.coverImage.alt}
@@ -66,7 +66,7 @@ export default function DessertDetail({ dessert }: DessertDetailPageProps) {
               priority
               fill
             />
-          </Box>
+          </div>
         </Container>
       </Section>
       <Section>
@@ -77,55 +77,46 @@ export default function DessertDetail({ dessert }: DessertDetailPageProps) {
               components={portableTextComponents}
             />
           </article>
-          <Box
-            width="100%"
-            height="1px"
-            my={[12]}
-            backgroundColor="rgba(0, 0, 0, 0.1)"
-          />
+          <div className="my-12 h-px w-full bg-[rgba(0,0,0,0.1)]" />
         </BlogContainer>
       </Section>
     </Layout>
   );
 }
 
-function BlogContainer(props: ContainerProps) {
-  return <Container maxWidth="768px" mx="auto" {...props} />;
-}
+// ======== SubComponents ========
 
-//=========================
-// Portable Text Components
+type BlogContainerProps = ContainerProps;
+
+function BlogContainer({ className, ...props }: BlogContainerProps) {
+  return (
+    <Container className={cn("mx-auto max-w-[768px]", className)} {...props} />
+  );
+}
 
 const portableTextComponents: PortableTextProps["components"] = {
   block: {
     h1: ({ children }) => (
-      <Heading as="h1" my={[6]} fontSize={["40px"]}>
+      <h1 className="my-6 font-system text-[40px] leading-[1.33] font-bold md:leading-[1.2]">
         {children}
-      </Heading>
+      </h1>
     ),
     h2: ({ children }) => (
-      <Heading as="h2" my={[5]} fontSize={["32px"]}>
+      <h2 className="my-5 font-system text-[32px] leading-[1.33] font-bold md:leading-[1.2]">
         {children}
-      </Heading>
+      </h2>
     ),
     h3: ({ children }) => (
-      <Heading as="h3" my={[4]} fontSize={["20px"]}>
+      <h3 className="my-4 font-system text-[20px] leading-[1.33] font-bold md:leading-[1.2]">
         {children}
-      </Heading>
+      </h3>
     ),
     blockquote: ({ children }) => (
-      <Text
-        as="blockquote"
-        color="#81191A"
-        fontStyle="italic"
-        borderLeft="2px solid #81191A"
-        my={[5]}
-        pl={[6]}
-      >
+      <blockquote className="my-5 border-l-2 border-brand pl-6 text-brand italic">
         {children}
-      </Text>
+      </blockquote>
     ),
-    normal: ({ children }) => <Text fontSize={["16px"]}>{children}</Text>,
+    normal: ({ children }) => <p className="text-[16px]">{children}</p>,
   },
   marks: {
     link: ({ value, children }) => {
@@ -133,20 +124,20 @@ const portableTextComponents: PortableTextProps["components"] = {
 
       if (isLocalLink) {
         return (
-          <LocalLink href={value.href} color="#81191A">
+          <LocalLink href={value.href} className="text-brand">
             {children}
           </LocalLink>
         );
       }
       return (
-        <ChakraLink
+        <a
           href={value.href}
           target="_blank"
           rel="noopener noreferrer"
-          color="#81191A"
+          className="cursor-pointer text-brand no-underline outline-2 outline-offset-2 outline-transparent transition-[background-color,border-color,color,fill,stroke,opacity,box-shadow,transform] duration-150 ease-out hover:underline focus-visible:shadow-focus"
         >
           {children}
-        </ChakraLink>
+        </a>
       );
     },
   },
@@ -160,8 +151,8 @@ function PortableImage({
 }: PortableTextComponentProps<DessertBlogImage>) {
   const { width, height } = getImageDimensions(image);
   return (
-    <Box as="figure" my={[12]}>
-      <Box position="relative" sx={{ aspectRatio: `${width / height}` }}>
+    <figure className="my-12">
+      <div className="relative" style={{ aspectRatio: `${width / height}` }}>
         <Image
           src={urlForImage(image.asset).width(768).url()}
           alt={image.alt || ""}
@@ -171,18 +162,12 @@ function PortableImage({
           }}
           fill
         />
-      </Box>
+      </div>
       {image.caption && (
-        <Box
-          as="figcaption"
-          borderLeft="2px solid #81191A"
-          mt={[4]}
-          pl={2}
-          fontSize="14px"
-        >
+        <figcaption className="mt-4 border-l-2 border-brand pl-2 text-[14px]">
           {image.caption}
-        </Box>
+        </figcaption>
       )}
-    </Box>
+    </figure>
   );
 }

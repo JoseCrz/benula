@@ -4,11 +4,11 @@ import Link from "next/link";
 import chunk from "lodash.chunk";
 import * as Tabs from "@radix-ui/react-tabs";
 import * as Accordion from "@radix-ui/react-accordion";
-import { Box, Button, Icon, Flex, Grid, Heading, Text } from "@chakra-ui/react";
 import { IoChevronDownCircleOutline } from "react-icons/io5";
 
 import { getAllMenuCategories } from "@/sanity/queries";
 import { Layout, Section, Container } from "@/components";
+import { cn } from "@/lib/utils";
 
 export async function getStaticProps() {
   const menuCategories = await getAllMenuCategories();
@@ -25,14 +25,14 @@ type MenuPageProps = InferGetStaticPropsType<typeof getStaticProps>;
 export default function Menu({ menuCategories }: MenuPageProps) {
   return (
     <Layout title="Menú | Benúla">
-      <Section py={18}>
+      <Section className="py-[18px]">
         <Container>
-          <Heading as="h1" fontSize={["42px"]}>
+          <h1 className="font-system text-[42px] leading-[1.33] font-bold md:leading-[1.2]">
             nuestro menú
-          </Heading>
-          <Text mt={3} fontSize="18px">
+          </h1>
+          <p className="mt-3 text-[18px]">
             todos nuestros alimentos y bebidas son preparados al momento
-          </Text>
+          </p>
           <DesktopMenu menuCategories={menuCategories} />
           <MobileMenu menuCategories={menuCategories} />
         </Container>
@@ -41,11 +41,12 @@ export default function Menu({ menuCategories }: MenuPageProps) {
   );
 }
 
-// ==============================
-// Desktop Menu
+// ======== SubComponents ========
+
+type MenuCategory = MenuPageProps["menuCategories"][number];
 
 type DesktopMenuProps = {
-  menuCategories: MenuPageProps["menuCategories"];
+  menuCategories: MenuCategory[];
 };
 
 function DesktopMenu({ menuCategories }: DesktopMenuProps) {
@@ -54,19 +55,13 @@ function DesktopMenu({ menuCategories }: DesktopMenuProps) {
   );
 
   return (
-    <Box display={["none", "block"]} mt={[12]}>
+    <div className="mt-12 hidden sm:block">
       <Tabs.Root value={currentValue} onValueChange={setCurrentValue}>
         <Tabs.List aria-label="menu">
-          <Box id="container-ref" alignItems="center" position="relative">
-            <Box id="wrapperBox" overflow="hidden">
-              <Box
-                overflowX="scroll"
-                overflowY="hidden"
-                maxHeight="75px"
-                pb="75px"
-                mb="-12px"
-              >
-                <Flex>
+          <div id="container-ref" className="relative items-center">
+            <div id="wrapperBox" className="overflow-hidden">
+              <div className="mb-[-12px] max-h-[75px] overflow-x-scroll overflow-y-hidden pb-[75px]">
+                <div className="flex">
                   {menuCategories.map((category) => (
                     <TabButton
                       key={category._id}
@@ -76,17 +71,17 @@ function DesktopMenu({ menuCategories }: DesktopMenuProps) {
                       {category.name}
                     </TabButton>
                   ))}
-                </Flex>
-              </Box>
-            </Box>
-          </Box>
+                </div>
+              </div>
+            </div>
+          </div>
         </Tabs.List>
-        <Box width="100%" height="2px" backgroundColor="rgba(0, 0, 0, 0.04)" />
+        <div className="h-[2px] w-full bg-[rgba(0,0,0,0.04)]" />
         {menuCategories.map((category) => (
           <TabPanel key={category._id} menuCategory={category} />
         ))}
       </Tabs.Root>
-    </Box>
+    </div>
   );
 }
 
@@ -105,9 +100,8 @@ function TabButton({
   const buttonRef = useRef<HTMLDivElement | null>(null);
 
   return (
-    <Flex
-      flexShrink={0}
-      alignItems="center"
+    <div
+      className="flex shrink-0 items-center"
       ref={buttonRef}
       onClick={() => {
         if (!buttonRef.current) return;
@@ -120,32 +114,23 @@ function TabButton({
       }}
     >
       <Tabs.Trigger asChild value={value} {...rest}>
-        <Button
-          fontSize="42px"
-          fontWeight="semibold"
-          height="auto"
-          py={3}
-          px={6}
-          backgroundColor="white"
-          color={isActive ? "#81191A" : "rgba(115, 115, 115, 0.6)"}
-          _hover={{
-            background: "#EFEFEF",
-          }}
+        <button
+          type="button"
+          className={cn(
+            "relative inline-flex h-auto min-w-10 appearance-none items-center justify-center whitespace-nowrap rounded-md bg-white px-6 py-3 align-middle text-[42px] font-semibold leading-[1.2] outline-2 outline-offset-2 outline-transparent transition-[background-color,border-color,color,fill,stroke,opacity,box-shadow,transform] duration-200 ease-[ease] select-none hover:bg-cloud focus-visible:shadow-focus",
+            isActive ? "text-brand" : "text-[rgba(115,115,115,0.6)]"
+          )}
         >
           {children}
-        </Button>
+        </button>
       </Tabs.Trigger>
-      <Box
-        width="1px"
-        height="28px"
-        backgroundColor="rgba(151, 151, 151, 0.2)"
-      />
-    </Flex>
+      <div className="h-[28px] w-px bg-[rgba(151,151,151,0.2)]" />
+    </div>
   );
 }
 
 type TabPanelProps = {
-  menuCategory: MenuPageProps["menuCategories"][number];
+  menuCategory: MenuCategory;
 };
 
 function TabPanel({ menuCategory }: TabPanelProps) {
@@ -158,104 +143,95 @@ function TabPanel({ menuCategory }: TabPanelProps) {
   return (
     <Tabs.Content value={menuCategory.name}>
       {menuCategory.hasLimitedAvailability && (
-        <Box
-          backgroundColor="#EFEFEF"
-          borderRadius="10px"
-          textAlign="center"
-          p={1}
-          mt={3}
-        >
-          <Text fontWeight="bold" color="#7C1819" fontSize="24px">
+        <div className="mt-3 rounded-[10px] bg-cloud p-1 text-center">
+          <p className="text-[24px] font-bold text-brand-dark">
             {getAvailabilityText(menuCategory.availability)}
-          </Text>
-        </Box>
+          </p>
+        </div>
       )}
-      <Box pt={12}>
-        <Grid gridTemplateColumns="1fr 1fr" columnGap={12}>
+      <div className="pt-12">
+        <div className="grid grid-cols-[1fr_1fr] gap-x-12">
           {chunks.map((chunk, index) => (
-            <Grid
+            <div
               key={menuCategory.name + index}
-              gridTemplateColumns="1fr"
-              rowGap={9}
-              alignContent="start"
+              className="grid grid-cols-[1fr] content-start gap-y-9"
             >
               {chunk.map((item) => (
-                <Box
+                <div
                   key={item.name}
-                  borderLeft="1px solid rgba(124, 24, 25, 0.2)"
-                  px={6}
+                  className="border-l border-l-[rgba(124,24,25,0.2)] px-6"
                 >
-                  <Flex alignItems="baseline">
-                    {item.price && (
-                      <Text
-                        backgroundColor="#F8EFDE"
-                        fontSize="32px"
-                        p="6px"
-                        borderRadius="4px"
-                        mr={6}
-                        fontWeight="bold"
-                        color={!isAvailable ? "#A3A3A3" : undefined}
+                  <div className="flex items-baseline">
+                    {!!item.price && (
+                      <p
+                        className={cn(
+                          "mr-6 rounded-[4px] bg-cream p-[6px] text-[32px] font-bold",
+                          !isAvailable && "text-unavailable"
+                        )}
                       >
                         ${item.price}
-                      </Text>
+                      </p>
                     )}
-                    <Text
-                      fontWeight="bold"
-                      fontSize="32px"
-                      color={!isAvailable ? "#A3A3A3" : undefined}
+                    <p
+                      className={cn(
+                        "text-[32px] font-bold",
+                        !isAvailable && "text-unavailable"
+                      )}
                     >
                       {item._type === "dessert" && item.menuName
                         ? item.menuName
                         : item.name}
-                    </Text>
-                  </Flex>
-                  <Text
-                    fontSize="20px"
-                    color={!isAvailable ? "#A3A3A3" : "#4D4D4D"}
+                    </p>
+                  </div>
+                  <p
+                    className={cn(
+                      "text-[20px]",
+                      isAvailable ? "text-graphite" : "text-unavailable"
+                    )}
                   >
                     {item.excerpt}
-                  </Text>
+                  </p>
                   {item._type === "menuItem" &&
                     item.options &&
                     item.options.map((option, index) => (
-                      <Text
+                      <p
                         key={`${item.name}-option-${index}`}
-                        fontSize="24px"
-                        color={!isAvailable ? "#A3A3A3" : "#4D4D4D"}
+                        className={cn(
+                          "text-[24px]",
+                          isAvailable ? "text-graphite" : "text-unavailable"
+                        )}
                       >
                         ${option.optionPrice}{" "}
-                        <Text
-                          as="span"
-                          fontSize="20px"
-                          color={!isAvailable ? "#A3A3A3" : undefined}
+                        <span
+                          className={cn(
+                            "text-[20px]",
+                            !isAvailable && "text-unavailable"
+                          )}
                         >
                           {option.optionDescription}
-                        </Text>
-                      </Text>
+                        </span>
+                      </p>
                     ))}
                   <MenuItemLink menuItem={item} />
-                </Box>
+                </div>
               ))}
-            </Grid>
+            </div>
           ))}
-        </Grid>
-      </Box>
+        </div>
+      </div>
     </Tabs.Content>
   );
 }
 
-// ==============================
-// Mobile Menu
-
 type MobileMenuProps = {
-  menuCategories: MenuPageProps["menuCategories"];
+  menuCategories: MenuCategory[];
 };
 
 function MobileMenu({ menuCategories }: MobileMenuProps) {
   return (
-    <Box display={["block", "none"]} mt={16}>
+    <div className="mt-16 block sm:hidden">
       <Accordion.Root type="multiple" asChild>
-        <Grid rowGap="18px">
+        <div className="grid gap-y-[18px]">
           {menuCategories.map((category) => (
             <Accordion.Item key={category._id} value={category.name}>
               <AccordionTrigger value={category.name}>
@@ -264,13 +240,11 @@ function MobileMenu({ menuCategories }: MobileMenuProps) {
               <AccordionContent menuCategory={category} />
             </Accordion.Item>
           ))}
-        </Grid>
+        </div>
       </Accordion.Root>
-    </Box>
+    </div>
   );
 }
-
-const TRIGGER_CLASSNAME = "AccordionTrigger";
 
 type AccordionTriggerProps = {
   value: string;
@@ -284,44 +258,18 @@ const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerProps>(
           asChild
           ref={ref}
           {...rest}
-          className={TRIGGER_CLASSNAME}
+          className="AccordionTrigger"
         >
-          <Button
-            width="100%"
-            display="flex"
-            justifyContent="space-between"
-            alignContent="center"
-            fontSize="24px"
-            color="#721B1B"
-            backgroundColor="transparent"
-            height="auto"
-            px={3}
-            py={6}
-            borderRadius={0}
-            borderTopRightRadius="2px"
-            borderTopLeftRadius="2px"
-            border="1px solid #D7D7D7"
-            _hover={{
-              background: "#EFEFEF",
-            }}
-            _active={{
-              background: "#EFEFEF",
-            }}
+          <button
+            type="button"
+            className="group relative flex h-auto w-full min-w-10 appearance-none content-center items-center justify-between whitespace-nowrap rounded-t-[2px] rounded-b-none border border-silver bg-transparent px-3 py-6 align-middle text-[24px] font-semibold leading-[1.2] text-brand-deep outline-2 outline-offset-2 outline-transparent transition-[background-color,border-color,color,fill,stroke,opacity,box-shadow,transform] duration-200 ease-[ease] select-none hover:bg-cloud focus-visible:shadow-focus active:bg-cloud"
           >
             {children}
-            <Icon
+            <IoChevronDownCircleOutline
               aria-hidden
-              as={IoChevronDownCircleOutline}
-              color="#721B1B"
-              fontSize="24px"
-              sx={{
-                transition: "transform 300ms",
-                [`.${TRIGGER_CLASSNAME}[data-state='open'] &`]: {
-                  transform: "rotate(180deg)",
-                },
-              }}
+              className="inline-block size-[1em] shrink-0 text-[24px] leading-[1em] text-brand-deep transition-transform duration-300 ease-[ease] group-data-[state=open]:rotate-180"
             />
-          </Button>
+          </button>
         </Accordion.Trigger>
       </Accordion.Header>
     );
@@ -331,7 +279,7 @@ const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerProps>(
 AccordionTrigger.displayName = "AccordionTrigger";
 
 type AccordionContentProps = {
-  menuCategory: MenuPageProps["menuCategories"][number];
+  menuCategory: MenuCategory;
 } & Accordion.AccordionContentProps;
 
 const AccordionContent = forwardRef<HTMLDivElement, AccordionContentProps>(
@@ -341,74 +289,61 @@ const AccordionContent = forwardRef<HTMLDivElement, AccordionContentProps>(
 
     return (
       <Accordion.Content ref={ref} asChild {...rest}>
-        <Box
-          border="1px solid #D7D7D7"
-          borderTop="none"
-          px={4}
-          py={3}
-          overflow="hidden"
-        >
+        <div className="overflow-hidden border border-t-0 border-silver px-4 py-3">
           {menuCategory.hasLimitedAvailability && (
-            <Box borderBottom="1px solid #E4E4E4" pb={5}>
-              <Box
-                backgroundColor="#EFEFEF"
-                borderRadius="10px"
-                textAlign="center"
-                p={1}
-                mt={3}
-              >
-                <Text fontWeight="bold" color="#7C1819" fontSize="16px">
+            <div className="border-b border-line pb-5">
+              <div className="mt-3 rounded-[10px] bg-cloud p-1 text-center">
+                <p className="text-[16px] font-bold text-brand-dark">
                   {getAvailabilityText(menuCategory.availability)}
-                </Text>
-              </Box>
-            </Box>
+                </p>
+              </div>
+            </div>
           )}
           {menuCategory.categoryItems.map((item) => (
-            <Box key={item.name} borderBottom="1px solid #E4E4E4" pt={2} pb={5}>
-              <Flex alignItems="baseline">
-                {item.price && (
-                  <Text
-                    backgroundColor="#F8EFDE"
-                    fontWeight="bold"
-                    p="4px"
-                    borderRadius="4px"
-                    fontSize="18px"
-                    mr={3}
-                    color={!isAvailable ? "#A3A3A3" : undefined}
+            <div key={item.name} className="border-b border-line pt-2 pb-5">
+              <div className="flex items-baseline">
+                {!!item.price && (
+                  <p
+                    className={cn(
+                      "mr-3 rounded-[4px] bg-cream p-[4px] text-[18px] font-bold",
+                      !isAvailable && "text-unavailable"
+                    )}
                   >
                     ${item.price}
-                  </Text>
+                  </p>
                 )}
-                <Text
-                  fontWeight="bold"
-                  fontSize="20px"
-                  color={!isAvailable ? "#A3A3A3" : undefined}
+                <p
+                  className={cn(
+                    "text-[20px] font-bold",
+                    !isAvailable && "text-unavailable"
+                  )}
                 >
                   {item.name}
-                </Text>
-              </Flex>
-              <Text mt={6} color={!isAvailable ? "#A3A3A3" : undefined}>
+                </p>
+              </div>
+              <p className={cn("mt-6", !isAvailable && "text-unavailable")}>
                 {item.excerpt}
-              </Text>
+              </p>
               {item._type === "menuItem" &&
                 item.options &&
                 item.options.map((option, index) => (
-                  <Text
-                    mt={1}
+                  <p
                     key={`${item.name}-option-${index}`}
-                    fontSize="18px"
-                    color={!isAvailable ? "#A3A3A3" : "#4D4D4D"}
+                    className={cn(
+                      "mt-1 text-[18px]",
+                      isAvailable ? "text-graphite" : "text-unavailable"
+                    )}
                   >
                     ${option.optionPrice}{" "}
-                    <Text as="span" fontSize="16px">
+                    <span className="text-[16px]">
                       {option.optionDescription}
-                    </Text>
-                  </Text>
+                    </span>
+                  </p>
                 ))}
               <MenuItemLink menuItem={item} />
-            </Box>
+            </div>
           ))}
-        </Box>
+        </div>
       </Accordion.Content>
     );
   }
@@ -416,12 +351,8 @@ const AccordionContent = forwardRef<HTMLDivElement, AccordionContentProps>(
 
 AccordionContent.displayName = "AccordionContent";
 
-// ==========================
-// Local Components
 type MenuItemLinkProps = {
-  menuItem: NonNullable<
-    MenuPageProps["menuCategories"][number]["categoryItems"]
-  >[number];
+  menuItem: NonNullable<MenuCategory["categoryItems"]>[number];
 };
 
 function MenuItemLink({ menuItem }: MenuItemLinkProps) {
@@ -431,16 +362,16 @@ function MenuItemLink({ menuItem }: MenuItemLinkProps) {
     case "menuItem": {
       if (!menuItem.hasDetailPage) return null;
       return (
-        <Text textDecoration="underline" mt={2} fontSize={["16px", "20px"]}>
+        <p className="mt-2 text-[16px] underline sm:text-[20px]">
           <Link href={`/menu/${menuItem.slug.current}`}>ver más</Link>
-        </Text>
+        </p>
       );
     }
     case "dessert": {
       return (
-        <Text textDecoration="underline" mt={2} fontSize={["16px", "20px"]}>
+        <p className="mt-2 text-[16px] underline sm:text-[20px]">
           <Link href={`/postre-del-mes/${menuItem.slug.current}`}>ver más</Link>
-        </Text>
+        </p>
       );
     }
     default:
@@ -448,10 +379,9 @@ function MenuItemLink({ menuItem }: MenuItemLinkProps) {
   }
 }
 
-// ==========================
-// Utility functions
+// ======== Utils ========
 
-function useAvailability(menuCategory: TabPanelProps["menuCategory"]) {
+function useAvailability(menuCategory: MenuCategory) {
   const [isAvailable, setIsAvailable] = useState(true);
   useEffect(() => {
     setIsAvailable(getIsAvailable(menuCategory));
@@ -460,9 +390,7 @@ function useAvailability(menuCategory: TabPanelProps["menuCategory"]) {
   return { isAvailable };
 }
 
-function getAvailabilityText(
-  availability: MenuPageProps["menuCategories"][number]["availability"]
-) {
+function getAvailabilityText(availability: MenuCategory["availability"]) {
   function getTimeString(time: number) {
     if (time <= 11) return `${time}am`;
 
@@ -479,7 +407,7 @@ function getAvailabilityText(
 function getIsAvailable({
   hasLimitedAvailability,
   availability,
-}: TabPanelProps["menuCategory"]) {
+}: MenuCategory) {
   if (!hasLimitedAvailability || !availability) return true;
 
   const availabilityMap = createAvailabityMap(availability);
@@ -488,10 +416,7 @@ function getIsAvailable({
 }
 
 function createAvailabityMap(
-  availabitity: Exclude<
-    TabPanelProps["menuCategory"]["availability"],
-    undefined
-  >
+  availabitity: Exclude<MenuCategory["availability"], undefined>
 ) {
   const availabilityMap: Record<number, "available" | "unavailable"> = {};
 
