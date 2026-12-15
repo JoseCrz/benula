@@ -1,47 +1,7 @@
+import { cn } from "@/lib/utils";
 import { LocalLink, type LocalLinkProps } from "../LocalLink";
 
-const buttonStyles = {
-  primary: {
-    backgroundColor: "#81191A",
-    borderColor: "#81191A",
-    color: "white",
-    _hover: {
-      backgroundColor: "#D6292B",
-      borderColor: "#D6292B",
-    },
-  },
-  transparent: {
-    backgroundColor: "transparent",
-    color: "white",
-    borderColor: "white",
-    _hover: {
-      backgroundColor: "white",
-      color: "#81191A",
-      borderColor: "white",
-    },
-  },
-  black: {
-    backgroundColor: "transparent",
-    color: "#2D2D2D",
-    borderColor: "#2D2D2D",
-    _hover: {
-      color: "#81191A",
-      borderColor: "#81191A",
-    },
-  },
-  white: {
-    backgroundColor: "white",
-    color: "#81191A",
-    borderColor: "white",
-    _hover: {
-      color: "#D6292B",
-      borderColor: "#D6292B",
-      textDecoration: "none",
-    },
-  },
-} as const;
-
-type ButtonLinkVariant = keyof typeof buttonStyles;
+type ButtonLinkVariant = "primary" | "transparent" | "black" | "white";
 
 export type ButtonLinkProps = {
   variant?: ButtonLinkVariant;
@@ -54,21 +14,28 @@ export function ButtonLink({
   href,
   children,
 }: ButtonLinkProps) {
-  const buttonStyle = buttonStyles[variant];
   return (
     <LocalLink
       href={href}
-      {...buttonStyle}
-      display="inline-block"
-      fontWeight="bold"
-      borderRadius="30px"
-      borderStyle="solid"
-      borderWidth="1px"
-      fontSize={["12px", "14px"]}
-      px="34px"
-      py={2}
+      className={cn(
+        "inline-block rounded-[30px] border border-solid px-[34px] py-2 text-[12px] font-bold sm:text-[14px]",
+        variantClassNames[variant]
+      )}
     >
       {children}
     </LocalLink>
   );
 }
+
+// ======== Utils ========
+
+const variantClassNames: Record<ButtonLinkVariant, string> = {
+  primary:
+    "border-brand bg-brand text-white hover:border-brand-bright hover:bg-brand-bright",
+  transparent:
+    "border-white bg-transparent text-white hover:border-white hover:bg-white hover:text-brand",
+  black:
+    "border-ink bg-transparent text-ink hover:border-brand hover:text-brand",
+  white:
+    "border-white bg-white text-brand hover:border-brand-bright hover:text-brand-bright hover:no-underline",
+};
