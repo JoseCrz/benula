@@ -1,63 +1,21 @@
 import { useState, useEffect } from "react";
-import Image, { StaticImageData } from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import * as Collapsible from "@radix-ui/react-collapsible";
-import { Box, type BoxProps, Button, Flex, Icon } from "@chakra-ui/react";
 import { FaBars, FaTimes } from "react-icons/fa";
 import { ButtonLink, type ButtonLinkProps, Container } from "@/components";
+import { cn } from "@/lib/utils";
 
 import logoWhite from "@/public/images/logo-white.png";
 import logoBlack from "@/public/images/logo-black.png";
 
 type HeaderVariant = "default" | "transparent";
 
-type HeaderVariantStyleMap = {
-  [Key in HeaderVariant]: {
-    [P in "base" | "solid"]: {
-      logo: StaticImageData;
-      textColor: string;
-      buttonLinkVariant: ButtonLinkProps["variant"];
-      backgroundColor: string;
-    };
-  };
-};
-
-const headerVariantsStyle: HeaderVariantStyleMap = {
-  default: {
-    base: {
-      logo: logoBlack,
-      textColor: "black",
-      buttonLinkVariant: "primary",
-      backgroundColor: "white",
-    },
-    solid: {
-      logo: logoBlack,
-      textColor: "black",
-      buttonLinkVariant: "primary",
-      backgroundColor: "white",
-    },
-  },
-  transparent: {
-    base: {
-      logo: logoWhite,
-      textColor: "white",
-      buttonLinkVariant: "transparent",
-      backgroundColor: "transparent",
-    },
-    solid: {
-      logo: logoBlack,
-      textColor: "black",
-      buttonLinkVariant: "primary",
-      backgroundColor: "white",
-    },
-  },
-};
-
 export type HeaderProps = {
   variant?: HeaderVariant;
-} & BoxProps;
+};
 
-export function Header({ variant = "default", ...rest }: HeaderProps) {
+export function Header({ variant = "default" }: HeaderProps) {
   const [isSolid, setIsSolid] = useState(false);
 
   useEffect(() => {
@@ -70,33 +28,36 @@ export function Header({ variant = "default", ...rest }: HeaderProps) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   return (
-    <Box position="sticky" top={0} left={0} right={0} zIndex={99999}>
+    <div className="sticky top-0 right-0 left-0 z-99999">
       <DesktopHeader variant={variant} isSolid={isSolid} />
       <MobileHeader variant={variant} isSolid={isSolid} />
-    </Box>
+    </div>
   );
 }
 
-function DesktopHeader({
-  variant,
-  isSolid,
-}: {
+// ======== SubComponents ========
+
+type DesktopHeaderProps = {
   variant: HeaderVariant;
   isSolid: boolean;
-}) {
+};
+
+function DesktopHeader({ variant, isSolid }: DesktopHeaderProps) {
   const variantStyles =
     headerVariantsStyle[variant][isSolid ? "solid" : "base"];
 
   return (
-    <Box
-      transition="background 0.2s, box-shadow 0.2s"
-      backgroundColor={variantStyles.backgroundColor}
-      boxShadow={isSolid ? "md" : "none"}
+    <div
+      className={cn(
+        "[transition:background_0.2s,box-shadow_0.2s]",
+        variantStyles.backgroundClassName,
+        isSolid ? "shadow-header" : "shadow-none"
+      )}
     >
       <Container>
-        <Box as="header" display={["none", "block"]} py={6}>
-          <Flex justifyContent="space-between" alignItems="center">
-            <Box>
+        <header className="hidden py-6 sm:block">
+          <div className="flex items-center justify-between">
+            <div>
               <Link href="/">
                 <Image
                   src={variantStyles.logo}
@@ -106,60 +67,64 @@ function DesktopHeader({
                   priority
                 />
               </Link>
-            </Box>
-            <Flex display={["none", "flex"]} alignItems="center">
-              <Box
-                color={variantStyles.textColor}
-                mr={6}
-                _hover={{ textDecoration: "underline" }}
+            </div>
+            <div className="hidden items-center sm:flex">
+              <div
+                className={cn("mr-6 hover:underline", variantStyles.textClassName)}
               >
                 <Link href="/postre-del-mes">postre del mes</Link>
-              </Box>
+              </div>
               <ButtonLink
                 href="/menu"
                 variant={variantStyles.buttonLinkVariant}
               >
                 conoce nuestro menú
               </ButtonLink>
-            </Flex>
-            <Button display={["block", "none"]} backgroundColor="transparent">
-              <Icon
-                as={FaBars}
-                color={variantStyles.textColor}
-                fontSize="24px"
+            </div>
+            <button
+              type="button"
+              className="relative block h-10 min-w-10 appearance-none items-center justify-center whitespace-nowrap rounded-md bg-transparent px-4 align-middle text-[1rem] font-semibold leading-[1.2] outline-2 outline-offset-2 outline-transparent transition-[background-color,border-color,color,fill,stroke,opacity,box-shadow,transform] duration-200 ease-[ease] select-none hover:bg-button-hover focus-visible:shadow-focus active:bg-button-active sm:hidden"
+            >
+              <FaBars
+                className={cn(
+                  "inline-block size-[1em] shrink-0 text-[24px] leading-[1em]",
+                  variantStyles.textClassName
+                )}
               />
-            </Button>
-          </Flex>
-        </Box>
+            </button>
+          </div>
+        </header>
       </Container>
-    </Box>
+    </div>
   );
 }
 
-function MobileHeader({
-  isSolid,
-  variant,
-}: {
+type MobileHeaderProps = {
   variant: HeaderVariant;
   isSolid: boolean;
-}) {
+};
+
+function MobileHeader({ isSolid, variant }: MobileHeaderProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const variantStyles =
     headerVariantsStyle[variant][isOpen || isSolid ? "solid" : "base"];
 
+  const MenuIcon = isOpen ? FaTimes : FaBars;
+
   return (
-    <Box
-      position="relative"
-      transition="background 0.2s, box-shadow 0.2s"
-      backgroundColor={variantStyles.backgroundColor}
-      boxShadow={isSolid ? "md" : "none"}
+    <div
+      className={cn(
+        "relative [transition:background_0.2s,box-shadow_0.2s]",
+        variantStyles.backgroundClassName,
+        isSolid ? "shadow-header" : "shadow-none"
+      )}
     >
       <Collapsible.Root open={isOpen} onOpenChange={setIsOpen}>
         <Container>
-          <Box as="header" display={["block", "none"]} py={3}>
-            <Flex justifyContent="space-between" alignItems="center">
-              <Box position="relative" width="90px" height="42px">
+          <header className="block py-3 sm:hidden">
+            <div className="flex items-center justify-between">
+              <div className="relative h-[42px] w-[90px]">
                 <Link href="/">
                   <Image
                     src={variantStyles.logo}
@@ -169,60 +134,83 @@ function MobileHeader({
                     priority
                   />
                 </Link>
-              </Box>
+              </div>
               <Collapsible.Trigger asChild>
-                <Button
-                  display={["block", "none"]}
-                  backgroundColor="transparent"
-                  _hover={{
-                    background: "#EFEFEF",
-                  }}
-                  _active={{
-                    background: "#EFEFEF",
-                  }}
+                <button
+                  type="button"
+                  className="relative block h-10 min-w-10 appearance-none items-center justify-center whitespace-nowrap rounded-md bg-transparent px-4 align-middle text-[1rem] font-semibold leading-[1.2] outline-2 outline-offset-2 outline-transparent transition-[background-color,border-color,color,fill,stroke,opacity,box-shadow,transform] duration-200 ease-[ease] select-none hover:bg-cloud focus-visible:shadow-focus active:bg-cloud sm:hidden"
                 >
-                  <Icon
-                    as={isOpen ? FaTimes : FaBars}
-                    color={variantStyles.textColor}
-                    fontSize="24px"
+                  <MenuIcon
+                    className={cn(
+                      "inline-block size-[1em] shrink-0 text-[24px] leading-[1em]",
+                      variantStyles.textClassName
+                    )}
                   />
-                </Button>
+                </button>
               </Collapsible.Trigger>
-            </Flex>
-          </Box>
+            </div>
+          </header>
         </Container>
         <Collapsible.Content>
-          <Box
-            position="absolute"
-            width="100%"
-            minHeight="calc(100vh - 64px)"
-            zIndex={1}
-            background="#81191A"
-            textAlign="center"
-            color="white"
-            fontWeight="semibold"
-            fontSize="24px"
-            boxShadow="md"
-          >
-            <Flex
-              minHeight="inherit"
-              flexDirection="column"
-              justifyContent="center"
-              alignContent="center"
-            >
-              <Box mb={6}>
+          <div className="absolute z-1 min-h-[calc(100vh-64px)] w-full bg-brand text-center text-[24px] font-semibold text-white shadow-header">
+            <div className="flex min-h-[inherit] flex-col content-center justify-center">
+              <div className="mb-6">
                 <Link href="/">home</Link>
-              </Box>
-              <Box mb={6}>
+              </div>
+              <div className="mb-6">
                 <Link href="/menu">menú</Link>
-              </Box>
-              <Box>
+              </div>
+              <div>
                 <Link href="/postre-del-mes">postre del mes</Link>
-              </Box>
-            </Flex>
-          </Box>
+              </div>
+            </div>
+          </div>
         </Collapsible.Content>
       </Collapsible.Root>
-    </Box>
+    </div>
   );
 }
+
+// ======== Utils ========
+
+type HeaderVariantStyleMap = {
+  [Key in HeaderVariant]: {
+    [P in "base" | "solid"]: {
+      logo: StaticImageData;
+      textClassName: string;
+      buttonLinkVariant: ButtonLinkProps["variant"];
+      backgroundClassName: string;
+    };
+  };
+};
+
+const headerVariantsStyle: HeaderVariantStyleMap = {
+  default: {
+    base: {
+      logo: logoBlack,
+      textClassName: "text-black",
+      buttonLinkVariant: "primary",
+      backgroundClassName: "bg-white",
+    },
+    solid: {
+      logo: logoBlack,
+      textClassName: "text-black",
+      buttonLinkVariant: "primary",
+      backgroundClassName: "bg-white",
+    },
+  },
+  transparent: {
+    base: {
+      logo: logoWhite,
+      textClassName: "text-white",
+      buttonLinkVariant: "transparent",
+      backgroundClassName: "bg-transparent",
+    },
+    solid: {
+      logo: logoBlack,
+      textClassName: "text-black",
+      buttonLinkVariant: "primary",
+      backgroundClassName: "bg-white",
+    },
+  },
+};
