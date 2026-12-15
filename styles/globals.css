@@ -1,4 +1,123 @@
-html {
-  height: 100%;
-  text-transform: lowercase;
+@import "tailwindcss";
+
+/* Chakra's hover had no `(hover: hover)` media query, so taps keep the hover style on touch devices. */
+@custom-variant hover (&:hover);
+
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-sm: 576px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 992px;
+  --breakpoint-xl: 1200px;
+  --breakpoint-2xl: 1400px;
+
+  --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji", "Segoe UI Symbol";
+
+  --color-brand: #81191a;
+  --color-brand-bright: #d6292b;
+  --color-brand-dark: #7c1819;
+  --color-brand-deep: #721b1b;
+  --color-cream: #f8efde;
+  --color-sand: #e4d4c4;
+  --color-ink: #2d2d2d;
+  --color-charcoal: #1a202c;
+  --color-graphite: #4d4d4d;
+  --color-stone: #737373;
+  --color-unavailable: #a3a3a3;
+  --color-divider: #dadada;
+  --color-silver: #d7d7d7;
+  --color-line: #e4e4e4;
+  --color-pebble: #e1e1e1;
+  --color-cloud: #efefef;
+  --color-mist: #f1f0f0;
+  --color-smoke: #f3f3f3;
+  --color-snow: #fafafa;
+  /* Chakra's default gray button (gray.100 / .200 / .300). */
+  --color-button: #edf2f7;
+  --color-button-hover: #e2e8f0;
+  --color-button-active: #cbd5e0;
+
+  --shadow-header: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-focus: 0 0 0 3px rgba(66, 153, 225, 0.6);
+}
+
+/* Recreates the global styles Chakra UI injected, where they differ from Tailwind's preflight. */
+@layer base {
+  html {
+    height: 100%;
+    text-transform: lowercase;
+    font-family: system-ui, sans-serif;
+    tab-size: 8;
+    -webkit-tap-highlight-color: rgba(0, 0, 0, 0.18);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    touch-action: manipulation;
+  }
+
+  body {
+    position: relative;
+    min-height: 100%;
+    font-family: var(--font-system);
+    font-feature-settings: "kern";
+    line-height: 1.5;
+    color: var(--color-charcoal);
+    background-color: white;
+    transition: background-color 200ms;
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-button-hover);
+    overflow-wrap: break-word;
+  }
+
+  b,
+  strong {
+    font-weight: bold;
+  }
+
+  ol,
+  ul,
+  menu {
+    list-style: revert;
+  }
+
+  img,
+  svg,
+  video,
+  canvas,
+  audio,
+  iframe,
+  embed,
+  object {
+    vertical-align: baseline;
+  }
+
+  img {
+    border-style: none;
+  }
+
+  button,
+  input,
+  optgroup,
+  select,
+  textarea {
+    font-size: 100%;
+    font-weight: normal;
+    font-feature-settings: normal;
+    letter-spacing: normal;
+  }
+
+  button,
+  select {
+    text-transform: none;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
 }
