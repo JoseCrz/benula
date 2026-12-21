@@ -1,5 +1,5 @@
-import { Box, type BoxProps } from "@chakra-ui/react";
+type SectionProps = React.ComponentProps<"section">;
 
-export function Section(props: BoxProps) {
-  return <Box as="section" {...props} />;
+export function Section(props: SectionProps) {
+  return <section {...props} />;
 }

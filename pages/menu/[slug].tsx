@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import { GetStaticPropsContext, InferGetStaticPropsType } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { Box, Button, Flex, Grid, Heading, Icon, Text } from "@chakra-ui/react";
 import useEmblaCarousel from "embla-carousel-react";
 import { BiArrowBack } from "react-icons/bi";
 
@@ -38,65 +37,44 @@ type MenuDetailPageProps = InferGetStaticPropsType<typeof getStaticProps>;
 export default function MenuDetail({ menuItem }: MenuDetailPageProps) {
   return (
     <Layout title={`${menuItem.name} | Benúla`}>
-      <Section backgroundColor="#FAFAFA">
-        <Container pt={[18]} pb={[8]}>
+      <Section className="bg-snow">
+        <Container className="pt-[18px] pb-8">
           <Link href="/menu">
-            <Flex fontWeight="bold" alignItems="center">
-              <Icon as={BiArrowBack} fontSize="20px" mr={1} />
-              <Text as="span" textDecoration="underline">
-                ir para atrás
-              </Text>
-            </Flex>
+            <div className="flex items-center font-bold">
+              <BiArrowBack className="mr-1 inline-block size-[1em] shrink-0 text-[20px] leading-[1em]" />
+              <span className="underline">ir para atrás</span>
+            </div>
           </Link>
-          <Grid
-            gridTemplateColumns={["1fr", "1fr 1fr"]}
-            columnGap={20}
-            rowGap={6}
-          >
-            <Box pr={[0, 10]}>
-              <Heading as="h1" fontSize={["42px", "60px"]} color="#81191A">
+          <div className="grid grid-cols-[1fr] gap-x-20 gap-y-6 sm:grid-cols-[1fr_1fr]">
+            <div className="pr-0 sm:pr-10">
+              <h1 className="font-system text-[42px] leading-[1.33] font-bold text-brand sm:text-[60px] md:leading-[1.2]">
                 {menuItem.name}
-              </Heading>
-              <Flex alignItems="center" mt={[6]}>
-                <Text fontSize={["24px"]} color="#81191A" fontWeight="bold">
+              </h1>
+              <div className="mt-6 flex items-center">
+                <p className="text-[24px] font-bold text-brand">
                   ${menuItem.price}
-                </Text>
-                <Box width="1px" height="40px" backgroundColor="black" mx={4} />
-                <Text
-                  py={2}
-                  px={6}
-                  fontWeight="bold"
-                  backgroundColor="#F8EFDE"
-                  borderRadius="10px"
-                >
+                </p>
+                <div className="mx-4 h-[40px] w-px bg-black" />
+                <p className="rounded-[10px] bg-cream px-6 py-2 font-bold">
                   favorito de la casa
-                </Text>
-              </Flex>
-              <Box
-                width={["100%", "95%"]}
-                height="1px"
-                mt={[6]}
-                backgroundColor="rgba(0, 0, 0, 0.04)"
-              />
-              <Box
-                backgroundColor="#F1F0F0"
-                borderRadius="20px"
-                mt={[6]}
-                py={[6]}
-                px={[4]}
-              >
-                <Text fontSize={["20px"]}>{menuItem.description}</Text>
-              </Box>
-            </Box>
-            <Box>
+                </p>
+              </div>
+              <div className="mt-6 h-px w-full bg-[rgba(0,0,0,0.04)] sm:w-[95%]" />
+              <div className="mt-6 rounded-[20px] bg-mist px-4 py-6">
+                <p className="text-[20px]">{menuItem.description}</p>
+              </div>
+            </div>
+            <div>
               <ImageGallery images={menuItem.images} />
-            </Box>
-          </Grid>
+            </div>
+          </div>
         </Container>
       </Section>
     </Layout>
   );
 }
+
+// ======== SubComponents ========
 
 type ImageGalleryProps = {
   images: MenuDetailPageProps["menuItem"]["images"];
@@ -130,20 +108,18 @@ function ImageGallery({ images }: ImageGalleryProps) {
 
   return (
     <>
-      <Box ref={emblaMainRef} overflow="hidden">
-        <Flex flexDirection="row" height="auto">
+      <div ref={emblaMainRef} className="overflow-hidden">
+        <div className="flex h-auto flex-row">
           {images.map((image, index) => {
             if (!image) return null;
 
             return (
-              <Flex
+              <div
                 key={image._key}
-                flex="0 0 100%"
-                minWidth={0}
-                position="relative"
+                className="relative flex min-w-0 flex-[0_0_100%]"
               >
-                <Box position="relative" width="100%">
-                  <Box height="500px">
+                <div className="relative w-full">
+                  <div className="h-[500px]">
                     <Image
                       src={urlForImage(image).height(500).fit("clip").url()}
                       fill
@@ -161,46 +137,31 @@ function ImageGallery({ images }: ImageGalleryProps) {
                       }}
                       priority={index === 0}
                     />
-                  </Box>
-                </Box>
-              </Flex>
+                  </div>
+                </div>
+              </div>
             );
           })}
-        </Flex>
-      </Box>
-      <Box ref={emblaThumbsRef} mt={4} overflow="hidden">
-        <Flex flexDirection="row">
+        </div>
+      </div>
+      <div ref={emblaThumbsRef} className="mt-4 overflow-hidden">
+        <div className="flex flex-row">
           {images.map((image, index) => {
             if (!image) return null;
 
             return (
-              <Box
+              <div
                 key={image._key}
-                flex="0 0 25%"
-                minWidth={0}
-                position="relative"
-                paddingRight={[4]}
+                className="relative min-w-0 flex-[0_0_25%] pr-4"
               >
-                <Button
-                  backgroundColor="transparent"
-                  height="auto"
+                <button
+                  type="button"
+                  className="relative m-0 block h-auto w-full min-w-10 cursor-pointer touch-manipulation appearance-none items-center justify-center whitespace-nowrap rounded-md border-0 bg-transparent p-0 align-middle text-[1rem] font-semibold leading-[1.2] no-underline outline-2 outline-offset-2 outline-transparent [transition:opacity_0.2s] select-none hover:bg-button-hover focus-visible:shadow-focus active:bg-button-active"
+                  style={{ opacity: index === selectedIndex ? 1 : 0.5 }}
                   onClick={() => onThumbnailClick(index)}
-                  css={{
-                    "-webkit-appearance": "none",
-                    touchAction: "manipulation",
-                    display: "block",
-                    textDecoration: "none",
-                    cursor: "pointer",
-                    border: 0,
-                    padding: 0,
-                    margin: 0,
-                    width: "100%",
-                    opacity: index === selectedIndex ? 1 : 0.5,
-                    transition: "opacity 0.2s",
-                  }}
                 >
-                  <Box position="relative" width="100%">
-                    <Box height="96px">
+                  <div className="relative w-full">
+                    <div className="h-[96px]">
                       <Image
                         src={urlForImage(image).height(96).fit("clip").url()}
                         fill
@@ -217,14 +178,14 @@ function ImageGallery({ images }: ImageGalleryProps) {
                         }}
                         priority
                       />
-                    </Box>
-                  </Box>
-                </Button>
-              </Box>
+                    </div>
+                  </div>
+                </button>
+              </div>
             );
           })}
-        </Flex>
-      </Box>
+        </div>
+      </div>
     </>
   );
 }

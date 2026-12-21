@@ -1,8 +1,10 @@
-import NextLink, { type LinkProps } from "next/link";
-import { chakra } from "@chakra-ui/react";
+/**
+ * We could eventually remove this wrapper Component as it is doing nothing.
+ */
+import NextLink from "next/link";
 
-export type LocalLinkProps = LinkProps;
+export type LocalLinkProps = React.ComponentProps<typeof NextLink>;
 
-export const LocalLink = chakra<typeof NextLink, LinkProps>(NextLink, {
-  shouldForwardProp: (prop) => ["href", "target", "children"].includes(prop),
-});
+export function LocalLink(props: LocalLinkProps) {
+  return <NextLink {...props} />;
+}

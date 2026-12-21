@@ -1,9 +1,7 @@
-import { Box, type BoxProps } from "@chakra-ui/react";
+import { cn } from "@/lib/utils";
 
-export function Highlight({ children, ...rest }: BoxProps) {
-  return (
-    <Box as="span" color="#81191A" {...rest}>
-      {children}
-    </Box>
-  );
+type HighlightProps = React.ComponentProps<"span">;
+
+export function Highlight({ className, ...props }: HighlightProps) {
+  return <span className={cn("text-brand", className)} {...props} />;
 }

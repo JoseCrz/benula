@@ -1,8 +1,7 @@
-import { Box } from "@chakra-ui/react";
-import type { BoxProps } from "@chakra-ui/react";
+import { cn } from "@/lib/utils";
 
-export type ContainerProps = BoxProps;
+export type ContainerProps = React.ComponentProps<"div">;
 
-export function Container(props: ContainerProps) {
-  return <Box px={[4, 4, 16]} {...props} />;
+export function Container({ className, ...props }: ContainerProps) {
+  return <div className={cn("px-4 md:px-16", className)} {...props} />;
 }
